@@ -282,6 +282,7 @@ public final class LegacyJarInspector {
                         if (!name.equals("<init>")) return null;
                         return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
                             String lastString;
+                            boolean isCallingMetadataGetter = false;
 
                             @Override
                             public void visitLdcInsn(Object value) {
@@ -294,6 +295,23 @@ public final class LegacyJarInspector {
                                     jar.containerModIds.add(lastString);
                                 }
                                 lastString = null;
+                            }
+
+                            @Override
+                            public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                                // CodeChickenCore 1.7.10 (v1.0.7.48) calls MetadataCollection.getMetadataForId() and then passes the result
+                                // to the super constructor. There could be other coremods also doing the same thing, so match on that pattern.
+                                //
+                                // https://github.com/TheCBProject/CodeChickenCore/blob/f44407e884894183b26e3e38be6cbeb95ea49a37/src/codechicken/core/asm/CodeChickenCoreModContainer.java#L34
+                                if (opcode == Opcodes.INVOKEVIRTUAL && owner.endsWith("/MetadataCollection") && name.equals("getMetadataForId")) {
+                                    isCallingMetadataGetter = true;
+                                } else if (isCallingMetadataGetter && opcode == Opcodes.INVOKESPECIAL && owner.endsWith("/DummyModContainer") && name.equals("<init>")) {
+                                    isCallingMetadataGetter = false;
+
+                                    if (lastString != null && !jar.containerModIds.contains(lastString)) {
+                                        jar.containerModIds.add(lastString);
+                                    }
+                                }
                             }
                         };
                     }
