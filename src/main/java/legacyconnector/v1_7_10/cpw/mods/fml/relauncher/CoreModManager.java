@@ -28,6 +28,12 @@ public class CoreModManager {
     /** FML's list of plugins to load (private there); the layer loads coremod plugins in the loader, so it only holds what a plugin adds reflectively. */
     private static final List<FMLPluginWrapper> loadPlugins = new ArrayList<>();
 
+    static {
+        // FML's list starts with its own plugins; plugins that add theirs reflectively count on those positions
+        loadPlugins.add(new FMLPluginWrapper("FMLCorePlugin", new legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLCorePlugin(), null, Integer.MIN_VALUE));
+        loadPlugins.add(new FMLPluginWrapper("FMLForgePlugin", new legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLCorePlugin(), null, Integer.MIN_VALUE));
+    }
+
     /** FML's wrapper around a loading plugin: its shape (fields, constructor, tweaker methods) for plugins that inject further plugins reflectively. */
     public static class FMLPluginWrapper implements ITweaker {
         public final String name;
