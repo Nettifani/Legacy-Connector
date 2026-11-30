@@ -40,6 +40,11 @@ public final class TileEntityBridge {
      * that picked the same name must still save both, so the later class gets {@code id@className}: the first keeps the plain id, as before.
      */
     public static synchronized String addMapping(Class<?> cls, String id) {
+        if (cls == null) {
+            LOG.warn("Attempted to add legacy tile entity mapping {} for null class", id);
+            return null;
+        }
+
         String known = IDS.get(cls);
         if (id.equals(known)) return known;
         String use = id;
