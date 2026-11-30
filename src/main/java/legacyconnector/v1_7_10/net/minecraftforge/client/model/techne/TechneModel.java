@@ -6,7 +6,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamReader;
+import javax.xml.stream.util.StreamReaderDelegate;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMResult;
+import javax.xml.transform.stax.StAXSource;
+
 import legacyconnector.v1_7_10.net.minecraft.client.model.ModelBase;
 import legacyconnector.v1_7_10.net.minecraft.client.model.ModelRenderer;
 import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
@@ -55,9 +63,22 @@ public class TechneModel implements IModelCustom {
             }
         }
         if (xml == null) throw new ModelFormatException("Model " + fileName + " contains no model.xml file");
-        var factory = DocumentBuilderFactory.newInstance();
-        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        Document doc = factory.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(xml));
+        XMLInputFactory xmlInputFactory = XMLInputFactory.newFactory();
+        xmlInputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        xmlInputFactory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        XMLStreamReader xmlStreamReader = xmlInputFactory.createXMLStreamReader(new java.io.ByteArrayInputStream(xml));
+        xmlStreamReader = new StreamReaderDelegate(xmlStreamReader) {
+            @Override
+            public String getAttributeLocalName(int index) {
+                return super.getAttributeLocalName(index).toLowerCase();
+            }
+        };
+        TransformerFactory transformerFactory = TransformerFactory.newInstance();
+        var transformer = transformerFactory.newTransformer();
+        var domResult = new DOMResult();
+        transformer.transform(new StAXSource(xmlStreamReader), domResult);
+
+        Document doc = (Document) domResult.getNode();
         NodeList sizes = doc.getElementsByTagName("TextureSize");
         if (sizes.getLength() > 0) {
             String[] wh = sizes.item(0).getTextContent().trim().split(",");
@@ -71,9 +92,9 @@ public class TechneModel implements IModelCustom {
         NodeList shapes = doc.getElementsByTagName("Shape");
         for (int i = 0; i < shapes.getLength(); i++) {
             Element shape = (Element) shapes.item(i);
-            String type = shape.getAttribute("Type");
+            String type = shape.getAttribute("type");
             if (!type.equals(CUBE_TYPE)) continue;
-            String name = shape.getAttribute("Name");
+            String name = shape.getAttribute("name");
             float[] position = floats(child(shape, "Position"));
             float[] offset = floats(child(shape, "Offset"));
             float[] rotation = floats(child(shape, "Rotation"));
