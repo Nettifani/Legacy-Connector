@@ -1559,6 +1559,10 @@ public class World implements IBlockAccess {
         return e == null ? null : EntityBridge.wrap(e);
     }
 
+    public legacyconnector.v1_7_10.net.minecraft.util.Vec3Pool getWorldVec3Pool() {
+        return legacyconnector.v1_7_10.net.minecraft.util.Vec3Pool.INSTANCE;
+    }
+
     public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition rayTraceBlocks(legacyconnector.v1_7_10.net.minecraft.util.Vec3 start, legacyconnector.v1_7_10.net.minecraft.util.Vec3 end) {
         return rayTraceBlocks(start, end, false, false, false);
     }

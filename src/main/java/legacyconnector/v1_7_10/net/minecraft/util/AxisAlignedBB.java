@@ -181,6 +181,10 @@ public class AxisAlignedBB {
         return dz;
     }
 
+    public static AABBPool getAABBPool() {
+        return legacyconnector.v1_7_10.net.minecraft.util.AABBPool.INSTANCE;
+    }
+
     // Members125 batch 1
 
     /** 1.2.5 {@code AxisAlignedBB.resetPool()}: the box pool is not kept (every box is a fresh object), so there is nothing to reset. */
