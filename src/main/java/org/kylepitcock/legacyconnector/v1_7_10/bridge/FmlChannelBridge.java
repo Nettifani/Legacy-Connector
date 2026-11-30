@@ -61,6 +61,7 @@ public final class FmlChannelBridge {
             if (channel == null) continue;
             try {
                 channel.attr(legacyconnector.v1_7_10.cpw.mods.fml.common.network.NetworkRegistry.NET_HANDLER).set(handler);
+                channel.attr(legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLOutboundHandler.FML_MESSAGETARGETARGS).set(dispatcher);
                 channel.pipeline().fireUserEventTriggered(event);
             } catch (RuntimeException | LinkageError ex) {
                 LOG.error("The handshake handler of channel {} failed", e.getKey(), ex);
